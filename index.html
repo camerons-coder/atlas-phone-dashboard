@@ -1,0 +1,3705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atlas Phone Support Dashboard</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #0d0f14;
+  --surface: #161a23;
+  --surface2: #1e2330;
+  --border: #2a3040;
+  --accent: #4f8ef7;
+  --accent2: #7c5cfc;
+  --text: #e2e8f0;
+  --text-muted: #8892a4;
+  --green: #22c55e;
+  --yellow: #f59e0b;
+  --red: #ef4444;
+  --radius: 12px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; min-height: 100vh; }
+
+/* HEADER */
+.header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 14px 28px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+.header-left { display: flex; align-items: center; gap: 12px; }
+.header-title { font-size: 18px; font-weight: 700; color: var(--text); }
+.header-sub { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+.week-nav { display: flex; align-items: center; gap: 10px; }
+.week-nav button { background: var(--surface2); border: 1px solid var(--border); color: var(--text); padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 14px; transition: all 0.2s; }
+.week-nav button:hover { border-color: var(--accent); color: var(--accent); }
+.week-label { font-weight: 600; font-size: 14px; min-width: 180px; text-align: center; }
+.live-badge { background: #22c55e22; border: 1px solid #22c55e55; color: #22c55e; font-size: 11px; padding: 3px 8px; border-radius: 20px; font-weight: 600; }
+
+/* MAIN */
+.main { padding: 24px 28px; max-width: 1600px; margin: 0 auto; }
+.section-title { font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+.section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+/* KPI CARDS */
+.kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin-bottom: 28px; }
+.kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; transition: border-color 0.2s; }
+.kpi-card:hover { border-color: var(--accent); }
+.kpi-label { font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+.kpi-value { font-size: 32px; font-weight: 800; background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.kpi-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+/* CHARTS */
+.charts-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 16px; margin-bottom: 28px; }
+.chart-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+.chart-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.chart-title { font-size: 14px; font-weight: 600; }
+.chart-toggle { display: flex; gap: 6px; }
+.chart-toggle button { background: var(--surface2); border: 1px solid var(--border); color: var(--text-muted); padding: 4px 10px; border-radius: 4px; cursor: pointer; font-size: 12px; }
+.chart-toggle button.active { background: var(--accent)22; border-color: var(--accent); color: var(--accent); }
+canvas { max-height: 200px; }
+
+/* AGENT SCORE CARDS */
+.agent-scores-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 28px; }
+.score-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+.score-agent-name { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+.score-total { font-size: 12px; color: var(--text-muted); margin-bottom: 14px; }
+.score-row { margin-bottom: 10px; }
+.score-row-header { display: flex; justify-content: space-between; margin-bottom: 4px; }
+.score-row-label { font-size: 12px; color: var(--text-muted); }
+.score-row-value { font-size: 12px; font-weight: 700; }
+.score-bar-bg { background: var(--surface2); border-radius: 4px; height: 6px; overflow: hidden; }
+.score-bar-fill { height: 100%; border-radius: 4px; transition: width 0.5s ease; }
+.overall-score { text-align: center; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+.overall-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; }
+.overall-value { font-size: 28px; font-weight: 800; }
+
+/* TOPICS */
+.topics-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; margin-bottom: 28px; }
+.topic-tile { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; cursor: pointer; transition: all 0.2s; }
+.topic-tile:hover { border-color: var(--accent2); transform: translateY(-2px); box-shadow: 0 4px 20px rgba(124, 92, 252, 0.2); }
+.topic-name { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+.topic-count { font-size: 24px; font-weight: 800; color: var(--accent2); }
+.topic-label { font-size: 11px; color: var(--text-muted); }
+
+/* AGENT TABLE */
+.table-wrapper { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 28px; }
+table { width: 100%; border-collapse: collapse; }
+th { background: var(--surface2); padding: 12px 16px; text-align: left; font-size: 12px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; cursor: pointer; user-select: none; white-space: nowrap; }
+th:hover { color: var(--accent); }
+th .sort-indicator { margin-left: 4px; opacity: 0.5; }
+th.sorted .sort-indicator { opacity: 1; color: var(--accent); }
+tr.agent-row { cursor: pointer; border-top: 1px solid var(--border); transition: background 0.15s; }
+tr.agent-row:hover { background: var(--surface2); }
+td { padding: 12px 16px; font-size: 14px; }
+.td-name { font-weight: 600; }
+.res-badge { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 11px; font-weight: 600; }
+tr.expanded-row td { padding: 0; background: var(--bg); }
+.agent-profile { padding: 20px; }
+.tabs { display: flex; gap: 4px; margin-bottom: 20px; }
+.tab-btn { background: var(--surface2); border: 1px solid var(--border); color: var(--text-muted); padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 13px; font-weight: 500; transition: all 0.2s; }
+.tab-btn.active { background: var(--accent)22; border-color: var(--accent); color: var(--accent); }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* METRICS TAB */
+.metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.metrics-stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+.mini-stat { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px; text-align: center; }
+.mini-stat-val { font-size: 22px; font-weight: 800; color: var(--accent); }
+.mini-stat-lbl { font-size: 11px; color: var(--text-muted); }
+.daily-bars { display: flex; gap: 8px; align-items: flex-end; height: 60px; margin-bottom: 4px; }
+.day-bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
+.day-bar { width: 100%; background: linear-gradient(180deg, var(--accent), var(--accent2)); border-radius: 4px 4px 0 0; min-height: 4px; transition: height 0.3s; }
+.day-label { font-size: 10px; color: var(--text-muted); }
+.coaching-notes { background: var(--surface2); border-radius: 8px; padding: 16px; font-size: 13px; color: var(--text-muted); }
+
+/* COACHING LOG */
+.coaching-form { background: var(--surface2); border-radius: 8px; padding: 20px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 14px; }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group.full { grid-column: 1 / -1; }
+label { font-size: 12px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+input, select, textarea { background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 8px 12px; border-radius: 6px; font-size: 13px; font-family: inherit; transition: border-color 0.2s; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+textarea { resize: vertical; min-height: 80px; }
+.star-rating { display: flex; gap: 8px; }
+.star { font-size: 24px; cursor: pointer; filter: grayscale(1); transition: filter 0.15s; }
+.star.active { filter: none; }
+.form-actions { display: flex; gap: 10px; margin-top: 16px; }
+.btn { padding: 8px 20px; border-radius: 6px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; transition: all 0.2s; }
+.btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: white; }
+.btn-primary:hover { opacity: 0.9; }
+.btn-secondary { background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+.btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+/* NOTABLE CALLS */
+.calls-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.call-card { background: var(--surface2); border-radius: 8px; padding: 16px; border-left: 3px solid; }
+.call-card.best { border-color: var(--green); }
+.call-card.worst { border-color: var(--red); }
+.call-card-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; }
+.call-card.best .call-card-title { color: var(--green); }
+.call-card.worst .call-card-title { color: var(--red); }
+.call-stat { font-size: 13px; color: var(--text-muted); margin-bottom: 4px; }
+.call-link { display: inline-block; margin-top: 8px; color: var(--accent); font-size: 12px; text-decoration: none; }
+.call-link:hover { text-decoration: underline; }
+
+/* BEST/WORST SECTION */
+.bw-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 28px; }
+.bw-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+.bw-title { font-size: 14px; font-weight: 700; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+
+/* ALERTS */
+.alerts-section { margin-bottom: 28px; }
+.alerts-toggle { cursor: pointer; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; }
+.alerts-toggle:hover { border-color: var(--accent); }
+.alerts-content { background: var(--surface); border: 1px solid var(--border); border-top: none; border-radius: 0 0 var(--radius) var(--radius); padding: 16px 20px; display: none; }
+.alert-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.alert-item:last-child { border-bottom: none; }
+.alert-icon { font-size: 18px; }
+.alert-msg { font-size: 14px; }
+
+/* MODAL */
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 1000; align-items: center; justify-content: center; }
+.modal-overlay.show { display: flex; }
+.modal { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; max-width: 700px; width: 90%; max-height: 80vh; overflow-y: auto; }
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.modal-title { font-size: 18px; font-weight: 700; }
+.modal-close { background: none; border: none; color: var(--text-muted); font-size: 24px; cursor: pointer; padding: 4px; }
+.modal-close:hover { color: var(--text); }
+.modal-call-item { background: var(--surface2); border-radius: 8px; padding: 14px; margin-bottom: 10px; }
+.modal-call-meta { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; font-size: 12px; color: var(--text-muted); }
+.modal-call-badge { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+
+/* UTILITY */
+.score-green { color: var(--green); }
+.score-blue { color: var(--accent); }
+.score-yellow { color: var(--yellow); }
+.score-red { color: var(--red); }
+.bar-green { background: var(--green); }
+.bar-blue { background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+.bar-yellow { background: var(--yellow); }
+.bar-red { background: var(--red); }
+
+@media (max-width: 1200px) {
+  .kpi-grid { grid-template-columns: repeat(3, 1fr); }
+  .charts-grid { grid-template-columns: 1fr 1fr; }
+  .agent-scores-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 768px) {
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  .charts-grid { grid-template-columns: 1fr; }
+  .agent-scores-grid { grid-template-columns: 1fr; }
+  .bw-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <svg width="32" height="32" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="50,4 2,96 58,96" fill="#1a237e"/>
+      <polygon points="50,4 98,96 42,96" fill="#7c5cfc" opacity="0.85"/>
+      <polygon points="27,72 73,72 65,58 35,58" fill="#0d0f14"/>
+    </svg>
+    <span style="background:linear-gradient(135deg,#4f8ef7,#7c5cfc);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-size:22px;font-weight:800;">Atlas</span>
+    <div>
+      <div class="header-title">Phone Support Dashboard</div>
+      <div class="header-sub">Live operational data</div>
+    </div>
+  </div>
+  <div class="week-nav">
+    <button onclick="changeWeek(-1)">←</button>
+    <span class="week-label" id="weekLabel">Mar 30 – Apr 3, 2026</span>
+    <button onclick="changeWeek(1)">→</button>
+    <span class="live-badge" id="liveBadge">● LIVE</span>
+  </div>
+</div>
+
+<!-- WEEK NOTICE -->
+<div id="weekNotice" style="display:none;background:#f59e0b22;border-bottom:1px solid #f59e0b44;padding:10px 28px;text-align:center;font-size:13px;color:#f59e0b;">
+  ⚠️ Live data is only available for the current week. Showing cached data.
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- KPI CARDS -->
+  <div class="section-title">Weekly KPIs</div>
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Total Calls</div>
+      <div class="kpi-value" id="kpiTotal">159</div>
+      <div class="kpi-sub">This week</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Answer Rate</div>
+      <div class="kpi-value" id="kpiAnswer">91.8%</div>
+      <div class="kpi-sub">146 answered / 7 missed</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Resolution Rate</div>
+      <div class="kpi-value" id="kpiResolution">73.0%</div>
+      <div class="kpi-sub">116 resolved calls</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Avg Handle Time</div>
+      <div class="kpi-value" id="kpiHandle">2h 27m</div>
+      <div class="kpi-sub">Per closed call</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Active Agents</div>
+      <div class="kpi-value" id="kpiAgents">6</div>
+      <div class="kpi-sub">Phone support team</div>
+    </div>
+  </div>
+
+  <!-- CHARTS -->
+  <div class="section-title">Call Analytics</div>
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-header">
+        <div class="chart-title">📅 Calls by Day</div>
+        <div class="chart-toggle">
+          <button class="active" id="btnDaily" onclick="setDailyMode('daily')">Daily</button>
+          <button id="btnHourly" onclick="setDailyMode('hourly')">By Hour</button>
+        </div>
+      </div>
+      <canvas id="dailyChart"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-header"><div class="chart-title">📊 Call Outcomes</div></div>
+      <canvas id="outcomeChart"></canvas>
+    </div>
+    <div class="chart-card">
+      <div class="chart-header"><div class="chart-title">👥 Agent Volume</div></div>
+      <canvas id="volumeChart"></canvas>
+    </div>
+  </div>
+
+  <!-- AGENT SCORE CARDS -->
+  <div class="section-title">Agent Performance Scores</div>
+  <div class="agent-scores-grid" id="agentScoreCards"></div>
+
+  <!-- TOPICS -->
+  <div class="section-title">Common Topics</div>
+  <div class="topics-grid" id="topicsGrid"></div>
+
+  <!-- AGENT TABLE -->
+  <div class="section-title">Agent Performance Table</div>
+  <div class="table-wrapper">
+    <table id="agentTable">
+      <thead>
+        <tr>
+          <th onclick="sortTable('name')">Agent <span class="sort-indicator">↕</span></th>
+          <th onclick="sortTable('total')">Total Calls <span class="sort-indicator">↕</span></th>
+          <th onclick="sortTable('resolution_rate')">Resolution <span class="sort-indicator">↕</span></th>
+          <th onclick="sortTable('no_answer_rate')">No Answer <span class="sort-indicator">↕</span></th>
+          <th onclick="sortTable('avg_parts')">Avg Parts <span class="sort-indicator">↕</span></th>
+          <th onclick="sortTable('scores.overall')">Score <span class="sort-indicator">↕</span></th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="agentTableBody"></tbody>
+    </table>
+  </div>
+
+  <!-- BEST / WORST CALLS -->
+  <div class="section-title">Notable Calls</div>
+  <div class="bw-grid">
+    <div class="bw-card">
+      <div class="bw-title"><span>🏆</span> Best Calls</div>
+      <div id="bestCallsList"></div>
+    </div>
+    <div class="bw-card">
+      <div class="bw-title"><span>⚠️</span> Calls Needing Attention</div>
+      <div id="worstCallsList"></div>
+    </div>
+  </div>
+
+  <!-- ALERTS -->
+  <div class="alerts-section">
+    <div class="section-title">Alerts &amp; Highlights</div>
+    <div class="alerts-toggle" onclick="toggleAlerts()">
+      <span id="alertsToggleLabel">Show Alerts &amp; Highlights ({pd['alerts']|length} items)</span>
+      <span id="alertsChevron">▼</span>
+    </div>
+    <div class="alerts-content" id="alertsContent">
+      <div id="alertsList"></div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- MODAL -->
+<div class="modal-overlay" id="topicModal" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle"></div>
+      <button class="modal-close" onclick="document.getElementById('topicModal').classList.remove('show')">×</button>
+    </div>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+const AGENTS = [
+  {
+    "name": "Peter",
+    "email": "peter@atlasfin.com",
+    "total": 54,
+    "resolved": 46,
+    "no_answer": 5,
+    "initiated": 3,
+    "reopens": 2,
+    "avg_parts": 15.7,
+    "avg_handle_time": 8623,
+    "no_answer_rate": 9.3,
+    "resolution_rate": 85.2,
+    "daily": {
+      "Mon": 24,
+      "Tue": 24,
+      "Wed": 6,
+      "Thu": 0,
+      "Fri": 0
+    },
+    "scores": {
+      "call_control": 6.5,
+      "resolution": 8.5,
+      "empathy": 6.3,
+      "professionalism": 7.6,
+      "overall": 7.2
+    },
+    "calls": [
+      {
+        "id": "215473727190212",
+        "agent": "Peter",
+        "date": "Apr 1",
+        "day": "Wed",
+        "state": "closed",
+        "call_state": "No answer",
+        "parts": 27,
+        "reopens": 0,
+        "handle_time": 508,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473727190212"
+      },
+      {
+        "id": "215473727571318",
+        "agent": "Peter",
+        "date": "Apr 1",
+        "day": "Wed",
+        "state": "closed",
+        "call_state": "No answer",
+        "parts": 10,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473727571318"
+      },
+      {
+        "id": "215473727573238",
+        "agent": "Peter",
+        "date": "Apr 1",
+        "day": "Wed",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 13,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473727573238"
+      },
+      {
+        "id": "215473727516675",
+        "agent": "Peter",
+        "date": "Apr 1",
+        "day": "Wed",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 14,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473727516675"
+      },
+      {
+        "id": "215473727322441",
+        "agent": "Peter",
+        "date": "Apr 1",
+        "day": "Wed",
+        "state": "snoozed",
+        "call_state": "No answer",
+        "parts": 13,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473727322441"
+      },
+      {
+        "id": "215473727081306",
+        "agent": "Peter",
+        "date": "Apr 1",
+        "day": "Wed",
+        "state": "snoozed",
+        "call_state": "Answered",
+        "parts": 12,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473727081306"
+      },
+      {
+        "id": "215473726343781",
+        "agent": "Peter",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 30,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473726343781"
+      },
+      {
+        "id": "215473701928753",
+        "agent": "Peter",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 28,
+        "reopens": 2,
+        "handle_time": 1971,
+        "tags": [
+          "Update phone number"
+        ],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473701928753"
+      },
+      {
+        "id": "215473726078430",
+        "agent": "Peter",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "snoozed",
+        "call_state": "Answered",
+        "parts": 12,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473726078430"
+      },
+      {
+        "id": "215473725884784",
+        "agent": "Peter",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 17,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473725884784"
+      },
+      {
+        "id": "215473725259218",
+        "agent": "Peter",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 12,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473725259218"
+      },
+      {
+        "id": "215473724337008",
+        "agent": "Peter",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 16,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473724337008"
+      },
+      {
+        "id": "215473724902305",
+        "agent": "Peter",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 13,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473724902305"
+      },
+      {
+        "id": "215473724157513",
+        "agent": "Peter",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 13,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473724157513"
+      },
+      {
+        "id": "215473723927905",
+        "agent": "Peter",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 13,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473723927905"
+      },
+      {
+        "id": "215473723924466",
+        "agent": "Peter",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "closed",
+        "call_state": "No answer",
+        "parts": 9,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473723924466"
+      },
+      {
+        "id": "215473708075344",
+        "agent": "Peter",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 23,
+        "reopens": 0,
+        "handle_time": 28577,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473708075344"
+      },
+      {
+        "id": "215473722854851",
+        "agent": "Peter",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "snoozed",
+        "call_state": "Answered",
+        "parts": 17,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473722854851"
+      },
+      {
+        "id": "215473716534283",
+        "agent": "Peter",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 14,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473716534283"
+      },
+      {
+        "id": "215473721298058",
+        "agent": "Peter",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 13,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473721298058"
+      },
+      {
+        "id": "215473721093226",
+        "agent": "Peter",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "snoozed",
+        "call_state": "Answered",
+        "parts": 12,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473721093226"
+      },
+      {
+        "id": "215473719336693",
+        "agent": "Peter",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 17,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473719336693"
+      },
+      {
+        "id": "215473709904440",
+        "agent": "Peter",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "closed",
+        "call_state": "Initiated",
+        "parts": 16,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473709904440"
+      },
+      {
+        "id": "215473709635035",
+        "agent": "Peter",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "closed",
+        "call_state": "Initiated",
+        "parts": 16,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473709635035"
+      },
+      {
+        "id": "215473709166853",
+        "agent": "Peter",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 15,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473709166853"
+      },
+      {
+        "id": "215473708301430",
+        "agent": "Peter",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 15,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473708301430"
+      },
+      {
+        "id": "215473707753785",
+        "agent": "Peter",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "No answer",
+        "parts": 16,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473707753785"
+      },
+      {
+        "id": "215473707516476",
+        "agent": "Peter",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 15,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473707516476"
+      },
+      {
+        "id": "215473707394952",
+        "agent": "Peter",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 16,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473707394952"
+      },
+      {
+        "id": "215473706460792",
+        "agent": "Peter",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 15,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473706460792"
+      },
+      {
+        "id": "215473704950780",
+        "agent": "Peter",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 15,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473704950780"
+      },
+      {
+        "id": "215473704109315",
+        "agent": "Peter",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 15,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473704109315"
+      },
+      {
+        "id": "215473703953227",
+        "agent": "Peter",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 15,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473703953227"
+      },
+      {
+        "id": "215473700569699",
+        "agent": "Peter",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 15,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473700569699"
+      },
+      {
+        "id": "215473699807658",
+        "agent": "Peter",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 22,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473699807658"
+      },
+      {
+        "id": "215473699503577",
+        "agent": "Peter",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 15,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473699503577"
+      },
+      {
+        "id": "215473699164425",
+        "agent": "Peter",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 22,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473699164425"
+      },
+      {
+        "id": "215473718961863",
+        "agent": "Peter",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 13,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473718961863"
+      },
+      {
+        "id": "215473700439947",
+        "agent": "Peter",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 23,
+        "reopens": 0,
+        "handle_time": 3437,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473700439947"
+      },
+      {
+        "id": "215473718666182",
+        "agent": "Peter",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "snoozed",
+        "call_state": "Answered",
+        "parts": 12,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473718666182"
+      },
+      {
+        "id": "215473718253216",
+        "agent": "Peter",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "snoozed",
+        "call_state": "Answered",
+        "parts": 12,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473718253216"
+      },
+      {
+        "id": "215473717531372",
+        "agent": "Peter",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 17,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473717531372"
+      },
+      {
+        "id": "215473716880758",
+        "agent": "Peter",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "snoozed",
+        "call_state": "Answered",
+        "parts": 12,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473716880758"
+      },
+      {
+        "id": "215473710039515",
+        "agent": "Peter",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 33,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473710039515"
+      },
+      {
+        "id": "215473709502424",
+        "agent": "Peter",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 15,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473709502424"
+      },
+      {
+        "id": "215473708500922",
+        "agent": "Peter",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 12,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473708500922"
+      },
+      {
+        "id": "215473708282963",
+        "agent": "Peter",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Initiated",
+        "parts": 13,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473708282963"
+      },
+      {
+        "id": "215473707954986",
+        "agent": "Peter",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 13,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473707954986"
+      },
+      {
+        "id": "215473707932677",
+        "agent": "Peter",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 12,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473707932677"
+      },
+      {
+        "id": "215473706023599",
+        "agent": "Peter",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 19,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473706023599"
+      },
+      {
+        "id": "215473707064338",
+        "agent": "Peter",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 15,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473707064338"
+      },
+      {
+        "id": "215473705560344",
+        "agent": "Peter",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 14,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473705560344"
+      },
+      {
+        "id": "215473705469681",
+        "agent": "Peter",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 12,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473705469681"
+      },
+      {
+        "id": "215473703920665",
+        "agent": "Peter",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 12,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473703920665"
+      }
+    ]
+  },
+  {
+    "name": "David",
+    "email": "david@atlasfin.com",
+    "total": 49,
+    "resolved": 32,
+    "no_answer": 1,
+    "initiated": 3,
+    "reopens": 0,
+    "avg_parts": 14.3,
+    "avg_handle_time": 19018,
+    "no_answer_rate": 2.0,
+    "resolution_rate": 65.3,
+    "daily": {
+      "Mon": 26,
+      "Tue": 23,
+      "Wed": 0,
+      "Thu": 0,
+      "Fri": 0
+    },
+    "scores": {
+      "call_control": 9.4,
+      "resolution": 6.5,
+      "empathy": 5.7,
+      "professionalism": 9.8,
+      "overall": 7.9
+    },
+    "calls": [
+      {
+        "id": "215473726632057",
+        "agent": "David",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "open",
+        "call_state": "Answered",
+        "parts": 8,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473726632057"
+      },
+      {
+        "id": "215473726489503",
+        "agent": "David",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "snoozed",
+        "call_state": "Answered",
+        "parts": 13,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473726489503"
+      },
+      {
+        "id": "215473726129968",
+        "agent": "David",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "snoozed",
+        "call_state": "Answered",
+        "parts": 13,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473726129968"
+      },
+      {
+        "id": "215473726114035",
+        "agent": "David",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "snoozed",
+        "call_state": "Answered",
+        "parts": 10,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473726114035"
+      },
+      {
+        "id": "215473725973087",
+        "agent": "David",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 12,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473725973087"
+      },
+      {
+        "id": "215473725735020",
+        "agent": "David",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 11,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473725735020"
+      },
+      {
+        "id": "215473725603418",
+        "agent": "David",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 11,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473725603418"
+      },
+      {
+        "id": "215473725475910",
+        "agent": "David",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 17,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473725475910"
+      },
+      {
+        "id": "215473724753095",
+        "agent": "David",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "snoozed",
+        "call_state": "Answered",
+        "parts": 17,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473724753095"
+      },
+      {
+        "id": "215473723709069",
+        "agent": "David",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "snoozed",
+        "call_state": "Answered",
+        "parts": 17,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473723709069"
+      },
+      {
+        "id": "215473722025732",
+        "agent": "David",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 22,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473722025732"
+      },
+      {
+        "id": "215473722269008",
+        "agent": "David",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "closed",
+        "call_state": "No answer",
+        "parts": 17,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473722269008"
+      },
+      {
+        "id": "215473721273477",
+        "agent": "David",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "snoozed",
+        "call_state": "Answered",
+        "parts": 10,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473721273477"
+      },
+      {
+        "id": "215473721067762",
+        "agent": "David",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 11,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473721067762"
+      },
+      {
+        "id": "215473720254825",
+        "agent": "David",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "snoozed",
+        "call_state": "Answered",
+        "parts": 12,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473720254825"
+      },
+      {
+        "id": "215473719749526",
+        "agent": "David",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "snoozed",
+        "call_state": "Answered",
+        "parts": 13,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473719749526"
+      },
+      {
+        "id": "215473719166897",
+        "agent": "David",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 18,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473719166897"
+      },
+      {
+        "id": "215473703670711",
+        "agent": "David",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 27,
+        "reopens": 0,
+        "handle_time": 34120,
+        "tags": [
+          "Penny_Don&#39;t_AutoResolve"
+        ],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473703670711"
+      },
+      {
+        "id": "215473703359635",
+        "agent": "David",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 12,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473703359635"
+      },
+      {
+        "id": "215473701978047",
+        "agent": "David",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 14,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473701978047"
+      },
+      {
+        "id": "215473700879874",
+        "agent": "David",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 14,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473700879874"
+      },
+      {
+        "id": "215473703869919",
+        "agent": "David",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Initiated",
+        "parts": 15,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473703869919"
+      },
+      {
+        "id": "215473708371729",
+        "agent": "David",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 20,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473708371729"
+      },
+      {
+        "id": "215473708820100",
+        "agent": "David",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 19,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473708820100"
+      },
+      {
+        "id": "215473718963704",
+        "agent": "David",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 10,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473718963704"
+      },
+      {
+        "id": "215473718571970",
+        "agent": "David",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "snoozed",
+        "call_state": "Answered",
+        "parts": 14,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473718571970"
+      },
+      {
+        "id": "215473718031766",
+        "agent": "David",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 11,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473718031766"
+      },
+      {
+        "id": "215473717498307",
+        "agent": "David",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "snoozed",
+        "call_state": "Answered",
+        "parts": 17,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473717498307"
+      },
+      {
+        "id": "215473716474319",
+        "agent": "David",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "closed",
+        "call_state": "Initiated",
+        "parts": 19,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473716474319"
+      },
+      {
+        "id": "215473716174819",
+        "agent": "David",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "snoozed",
+        "call_state": "Answered",
+        "parts": 9,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473716174819"
+      },
+      {
+        "id": "215473708948434",
+        "agent": "David",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 12,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473708948434"
+      },
+      {
+        "id": "215473708402170",
+        "agent": "David",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 14,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473708402170"
+      },
+      {
+        "id": "215473707976029",
+        "agent": "David",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 16,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473707976029"
+      },
+      {
+        "id": "215473707840214",
+        "agent": "David",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 11,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473707840214"
+      },
+      {
+        "id": "215473707617000",
+        "agent": "David",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 17,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473707617000"
+      },
+      {
+        "id": "215473707129246",
+        "agent": "David",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 16,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473707129246"
+      },
+      {
+        "id": "215473704977219",
+        "agent": "David",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 16,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473704977219"
+      },
+      {
+        "id": "215473704399784",
+        "agent": "David",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 11,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473704399784"
+      },
+      {
+        "id": "215473704140075",
+        "agent": "David",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 10,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473704140075"
+      },
+      {
+        "id": "215473703810845",
+        "agent": "David",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Initiated",
+        "parts": 12,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473703810845"
+      },
+      {
+        "id": "215473699737390",
+        "agent": "David",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 21,
+        "reopens": 0,
+        "handle_time": 3915,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473699737390"
+      },
+      {
+        "id": "215473702429486",
+        "agent": "David",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 9,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473702429486"
+      },
+      {
+        "id": "215473701074102",
+        "agent": "David",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 16,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473701074102"
+      },
+      {
+        "id": "215473700570418",
+        "agent": "David",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "snoozed",
+        "call_state": "Answered",
+        "parts": 12,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473700570418"
+      },
+      {
+        "id": "215473700292482",
+        "agent": "David",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "snoozed",
+        "call_state": "Answered",
+        "parts": 18,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473700292482"
+      },
+      {
+        "id": "215473699983234",
+        "agent": "David",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "snoozed",
+        "call_state": "Answered",
+        "parts": 12,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473699983234"
+      },
+      {
+        "id": "215473699238502",
+        "agent": "David",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "snoozed",
+        "call_state": "Answered",
+        "parts": 19,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473699238502"
+      },
+      {
+        "id": "215473698744922",
+        "agent": "David",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "snoozed",
+        "call_state": "Answered",
+        "parts": 17,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473698744922"
+      },
+      {
+        "id": "215473698555126",
+        "agent": "David",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 9,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473698555126"
+      }
+    ]
+  },
+  {
+    "name": "Lance",
+    "email": "lance@atlasfin.com",
+    "total": 31,
+    "resolved": 19,
+    "no_answer": 1,
+    "initiated": 0,
+    "reopens": 0,
+    "avg_parts": 17.7,
+    "avg_handle_time": 11870,
+    "no_answer_rate": 3.2,
+    "resolution_rate": 61.3,
+    "daily": {
+      "Mon": 12,
+      "Tue": 19,
+      "Wed": 0,
+      "Thu": 0,
+      "Fri": 0
+    },
+    "scores": {
+      "call_control": 9.0,
+      "resolution": 6.1,
+      "empathy": 7.1,
+      "professionalism": 9.7,
+      "overall": 8.0
+    },
+    "calls": [
+      {
+        "id": "215473726121160",
+        "agent": "Lance",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "open",
+        "call_state": "Answered",
+        "parts": 22,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473726121160"
+      },
+      {
+        "id": "215473724147961",
+        "agent": "Lance",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "closed",
+        "call_state": "No answer",
+        "parts": 33,
+        "reopens": 0,
+        "handle_time": 11870,
+        "tags": [
+          "Update Address"
+        ],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473724147961"
+      },
+      {
+        "id": "215473724559335",
+        "agent": "Lance",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "snoozed",
+        "call_state": "Answered",
+        "parts": 15,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473724559335"
+      },
+      {
+        "id": "215473725969928",
+        "agent": "Lance",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "snoozed",
+        "call_state": "Answered",
+        "parts": 19,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473725969928"
+      },
+      {
+        "id": "215473725776609",
+        "agent": "Lance",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 11,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473725776609"
+      },
+      {
+        "id": "215473724982699",
+        "agent": "Lance",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "snoozed",
+        "call_state": "Answered",
+        "parts": 18,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473724982699"
+      },
+      {
+        "id": "215473724882296",
+        "agent": "Lance",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "snoozed",
+        "call_state": "Answered",
+        "parts": 19,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473724882296"
+      },
+      {
+        "id": "215473722191867",
+        "agent": "Lance",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "snoozed",
+        "call_state": "Answered",
+        "parts": 21,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473722191867"
+      },
+      {
+        "id": "215473722032073",
+        "agent": "Lance",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 14,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473722032073"
+      },
+      {
+        "id": "215473722044753",
+        "agent": "Lance",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "snoozed",
+        "call_state": "Answered",
+        "parts": 19,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473722044753"
+      },
+      {
+        "id": "215473721551171",
+        "agent": "Lance",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 14,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473721551171"
+      },
+      {
+        "id": "215473721286001",
+        "agent": "Lance",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "snoozed",
+        "call_state": "Answered",
+        "parts": 19,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [
+          "Pending ACH"
+        ],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473721286001"
+      },
+      {
+        "id": "215473721056345",
+        "agent": "Lance",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 12,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473721056345"
+      },
+      {
+        "id": "215473716781843",
+        "agent": "Lance",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "snoozed",
+        "call_state": "Answered",
+        "parts": 20,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473716781843"
+      },
+      {
+        "id": "215473719153741",
+        "agent": "Lance",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "snoozed",
+        "call_state": "Answered",
+        "parts": 18,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473719153741"
+      },
+      {
+        "id": "215473718528771",
+        "agent": "Lance",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 14,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [
+          "Unauthorized Charge"
+        ],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473718528771"
+      },
+      {
+        "id": "215473718880167",
+        "agent": "Lance",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "snoozed",
+        "call_state": "Answered",
+        "parts": 20,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473718880167"
+      },
+      {
+        "id": "215473717557413",
+        "agent": "Lance",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 12,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473717557413"
+      },
+      {
+        "id": "215473718115538",
+        "agent": "Lance",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "snoozed",
+        "call_state": "Answered",
+        "parts": 19,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473718115538"
+      },
+      {
+        "id": "215473700521128",
+        "agent": "Lance",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 23,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473700521128"
+      },
+      {
+        "id": "215473700133900",
+        "agent": "Lance",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 21,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473700133900"
+      },
+      {
+        "id": "215473699024313",
+        "agent": "Lance",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 24,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [
+          "Close Account"
+        ],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473699024313"
+      },
+      {
+        "id": "215473703346668",
+        "agent": "Lance",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 22,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473703346668"
+      },
+      {
+        "id": "215473702879877",
+        "agent": "Lance",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 23,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473702879877"
+      },
+      {
+        "id": "215473702567241",
+        "agent": "Lance",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 22,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473702567241"
+      },
+      {
+        "id": "215473704587895",
+        "agent": "Lance",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 21,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473704587895"
+      },
+      {
+        "id": "215473703668236",
+        "agent": "Lance",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 11,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473703668236"
+      },
+      {
+        "id": "215473701937227",
+        "agent": "Lance",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 11,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473701937227"
+      },
+      {
+        "id": "215473700299030",
+        "agent": "Lance",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 11,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473700299030"
+      },
+      {
+        "id": "215473699689119",
+        "agent": "Lance",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 11,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473699689119"
+      },
+      {
+        "id": "215473699385103",
+        "agent": "Lance",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 11,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473699385103"
+      }
+    ]
+  },
+  {
+    "name": "Wajeeha",
+    "email": "wajeeha@atlasfin.com",
+    "total": 14,
+    "resolved": 12,
+    "no_answer": 0,
+    "initiated": 0,
+    "reopens": 0,
+    "avg_parts": 17.5,
+    "avg_handle_time": 1364,
+    "no_answer_rate": 0.0,
+    "resolution_rate": 85.7,
+    "daily": {
+      "Mon": 7,
+      "Tue": 7,
+      "Wed": 0,
+      "Thu": 0,
+      "Fri": 0
+    },
+    "scores": {
+      "call_control": 10,
+      "resolution": 8.6,
+      "empathy": 7.0,
+      "professionalism": 10,
+      "overall": 8.9
+    },
+    "calls": [
+      {
+        "id": "215473725037159",
+        "agent": "Wajeeha",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 13,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473725037159"
+      },
+      {
+        "id": "215473724749791",
+        "agent": "Wajeeha",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "snoozed",
+        "call_state": "Answered",
+        "parts": 16,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473724749791"
+      },
+      {
+        "id": "215473701223428",
+        "agent": "Wajeeha",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 26,
+        "reopens": 0,
+        "handle_time": 1156,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473701223428"
+      },
+      {
+        "id": "215473724596456",
+        "agent": "Wajeeha",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "snoozed",
+        "call_state": "Answered",
+        "parts": 18,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473724596456"
+      },
+      {
+        "id": "215473724226155",
+        "agent": "Wajeeha",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 13,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473724226155"
+      },
+      {
+        "id": "215473723934500",
+        "agent": "Wajeeha",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 19,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473723934500"
+      },
+      {
+        "id": "215473723714424",
+        "agent": "Wajeeha",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 19,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473723714424"
+      },
+      {
+        "id": "215473702633465",
+        "agent": "Wajeeha",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 18,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [
+          "New Retention Macro",
+          "Refunded_Deposit"
+        ],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473702633465"
+      },
+      {
+        "id": "215473721797951",
+        "agent": "Wajeeha",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 14,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473721797951"
+      },
+      {
+        "id": "215473701291629",
+        "agent": "Wajeeha",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 25,
+        "reopens": 0,
+        "handle_time": 1573,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473701291629"
+      },
+      {
+        "id": "215473700390223",
+        "agent": "Wajeeha",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 19,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473700390223"
+      },
+      {
+        "id": "215473700712008",
+        "agent": "Wajeeha",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 19,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473700712008"
+      },
+      {
+        "id": "215473700086379",
+        "agent": "Wajeeha",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 13,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473700086379"
+      },
+      {
+        "id": "215473702148735",
+        "agent": "Wajeeha",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 13,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473702148735"
+      }
+    ]
+  },
+  {
+    "name": "Alex",
+    "email": "alex@atlasfin.com",
+    "total": 10,
+    "resolved": 6,
+    "no_answer": 0,
+    "initiated": 0,
+    "reopens": 0,
+    "avg_parts": 15.5,
+    "avg_handle_time": 1520,
+    "no_answer_rate": 0.0,
+    "resolution_rate": 60.0,
+    "daily": {
+      "Mon": 0,
+      "Tue": 10,
+      "Wed": 0,
+      "Thu": 0,
+      "Fri": 0
+    },
+    "scores": {
+      "call_control": 10,
+      "resolution": 6.0,
+      "empathy": 6.2,
+      "professionalism": 10,
+      "overall": 8.1
+    },
+    "calls": [
+      {
+        "id": "215473721537885",
+        "agent": "Alex",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 16,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473721537885"
+      },
+      {
+        "id": "215473723212700",
+        "agent": "Alex",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 17,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473723212700"
+      },
+      {
+        "id": "215473722775235",
+        "agent": "Alex",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "snoozed",
+        "call_state": "Answered",
+        "parts": 13,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473722775235"
+      },
+      {
+        "id": "215473722452027",
+        "agent": "Alex",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "snoozed",
+        "call_state": "Answered",
+        "parts": 13,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473722452027"
+      },
+      {
+        "id": "215473722196992",
+        "agent": "Alex",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 17,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473722196992"
+      },
+      {
+        "id": "215473721072987",
+        "agent": "Alex",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 23,
+        "reopens": 0,
+        "handle_time": 1520,
+        "tags": [
+          "Update Address",
+          "Penny_Don&#39;t_AutoResolve"
+        ],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473721072987"
+      },
+      {
+        "id": "215473721296909",
+        "agent": "Alex",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 18,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473721296909"
+      },
+      {
+        "id": "215473720283069",
+        "agent": "Alex",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "snoozed",
+        "call_state": "Answered",
+        "parts": 13,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473720283069"
+      },
+      {
+        "id": "215473719714396",
+        "agent": "Alex",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 12,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473719714396"
+      },
+      {
+        "id": "215473719259524",
+        "agent": "Alex",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "snoozed",
+        "call_state": "Answered",
+        "parts": 13,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473719259524"
+      }
+    ]
+  },
+  {
+    "name": "Mashaan",
+    "email": "mashaan@atlasfin.com",
+    "total": 1,
+    "resolved": 1,
+    "no_answer": 0,
+    "initiated": 0,
+    "reopens": 0,
+    "avg_parts": 11.0,
+    "avg_handle_time": null,
+    "no_answer_rate": 0.0,
+    "resolution_rate": 100.0,
+    "daily": {
+      "Mon": 1,
+      "Tue": 0,
+      "Wed": 0,
+      "Thu": 0,
+      "Fri": 0
+    },
+    "scores": {
+      "call_control": 10,
+      "resolution": 10,
+      "empathy": 4.4,
+      "professionalism": 10,
+      "overall": 8.6
+    },
+    "calls": [
+      {
+        "id": "215473701076438",
+        "agent": "Mashaan",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 11,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473701076438"
+      }
+    ]
+  }
+];
+const TOPICS = [
+  {
+    "name": "General",
+    "count": 151,
+    "calls": [
+      {
+        "id": "215473727190212",
+        "agent": "Peter",
+        "date": "Apr 1",
+        "day": "Wed",
+        "state": "closed",
+        "call_state": "No answer",
+        "parts": 27,
+        "reopens": 0,
+        "handle_time": 508,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473727190212"
+      },
+      {
+        "id": "215473727571318",
+        "agent": "Peter",
+        "date": "Apr 1",
+        "day": "Wed",
+        "state": "closed",
+        "call_state": "No answer",
+        "parts": 10,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473727571318"
+      },
+      {
+        "id": "215473727573238",
+        "agent": "Peter",
+        "date": "Apr 1",
+        "day": "Wed",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 13,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473727573238"
+      },
+      {
+        "id": "215473727516675",
+        "agent": "Peter",
+        "date": "Apr 1",
+        "day": "Wed",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 14,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473727516675"
+      },
+      {
+        "id": "215473727322441",
+        "agent": "Peter",
+        "date": "Apr 1",
+        "day": "Wed",
+        "state": "snoozed",
+        "call_state": "No answer",
+        "parts": 13,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473727322441"
+      },
+      {
+        "id": "215473727081306",
+        "agent": "Peter",
+        "date": "Apr 1",
+        "day": "Wed",
+        "state": "snoozed",
+        "call_state": "Answered",
+        "parts": 12,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473727081306"
+      },
+      {
+        "id": "215473726121160",
+        "agent": "Lance",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "open",
+        "call_state": "Answered",
+        "parts": 22,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473726121160"
+      },
+      {
+        "id": "215473726343781",
+        "agent": "Peter",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 30,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473726343781"
+      },
+      {
+        "id": "215473726632057",
+        "agent": "David",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "open",
+        "call_state": "Answered",
+        "parts": 8,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473726632057"
+      },
+      {
+        "id": "215473726489503",
+        "agent": "David",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "snoozed",
+        "call_state": "Answered",
+        "parts": 13,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473726489503"
+      },
+      {
+        "id": "215473726129968",
+        "agent": "David",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "snoozed",
+        "call_state": "Answered",
+        "parts": 13,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473726129968"
+      },
+      {
+        "id": "215473726114035",
+        "agent": "David",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "snoozed",
+        "call_state": "Answered",
+        "parts": 10,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473726114035"
+      },
+      {
+        "id": "215473724559335",
+        "agent": "Lance",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "snoozed",
+        "call_state": "Answered",
+        "parts": 15,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473724559335"
+      },
+      {
+        "id": "215473726078430",
+        "agent": "Peter",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "snoozed",
+        "call_state": "Answered",
+        "parts": 12,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473726078430"
+      },
+      {
+        "id": "215473725884784",
+        "agent": "Peter",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 17,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473725884784"
+      },
+      {
+        "id": "215473725973087",
+        "agent": "David",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 12,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473725973087"
+      },
+      {
+        "id": "215473725969928",
+        "agent": "Lance",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "snoozed",
+        "call_state": "Answered",
+        "parts": 19,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473725969928"
+      },
+      {
+        "id": "215473725776609",
+        "agent": "Lance",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 11,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473725776609"
+      },
+      {
+        "id": "215473725735020",
+        "agent": "David",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 11,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473725735020"
+      },
+      {
+        "id": "215473725603418",
+        "agent": "David",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 11,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473725603418"
+      }
+    ]
+  },
+  {
+    "name": "Update Address",
+    "count": 2,
+    "calls": [
+      {
+        "id": "215473724147961",
+        "agent": "Lance",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "closed",
+        "call_state": "No answer",
+        "parts": 33,
+        "reopens": 0,
+        "handle_time": 11870,
+        "tags": [
+          "Update Address"
+        ],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473724147961"
+      },
+      {
+        "id": "215473721072987",
+        "agent": "Alex",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 23,
+        "reopens": 0,
+        "handle_time": 1520,
+        "tags": [
+          "Update Address",
+          "Penny_Don&#39;t_AutoResolve"
+        ],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473721072987"
+      }
+    ]
+  },
+  {
+    "name": "Penny_Don&#39;T_Autoresolve",
+    "count": 2,
+    "calls": [
+      {
+        "id": "215473721072987",
+        "agent": "Alex",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 23,
+        "reopens": 0,
+        "handle_time": 1520,
+        "tags": [
+          "Update Address",
+          "Penny_Don&#39;t_AutoResolve"
+        ],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473721072987"
+      },
+      {
+        "id": "215473703670711",
+        "agent": "David",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 27,
+        "reopens": 0,
+        "handle_time": 34120,
+        "tags": [
+          "Penny_Don&#39;t_AutoResolve"
+        ],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473703670711"
+      }
+    ]
+  },
+  {
+    "name": "Update Phone Number",
+    "count": 1,
+    "calls": [
+      {
+        "id": "215473701928753",
+        "agent": "Peter",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 28,
+        "reopens": 2,
+        "handle_time": 1971,
+        "tags": [
+          "Update phone number"
+        ],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473701928753"
+      }
+    ]
+  },
+  {
+    "name": "New Retention Macro",
+    "count": 1,
+    "calls": [
+      {
+        "id": "215473702633465",
+        "agent": "Wajeeha",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 18,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [
+          "New Retention Macro",
+          "Refunded_Deposit"
+        ],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473702633465"
+      }
+    ]
+  },
+  {
+    "name": "Refunded_Deposit",
+    "count": 1,
+    "calls": [
+      {
+        "id": "215473702633465",
+        "agent": "Wajeeha",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 18,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [
+          "New Retention Macro",
+          "Refunded_Deposit"
+        ],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473702633465"
+      }
+    ]
+  },
+  {
+    "name": "Pending Ach",
+    "count": 1,
+    "calls": [
+      {
+        "id": "215473721286001",
+        "agent": "Lance",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "snoozed",
+        "call_state": "Answered",
+        "parts": 19,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [
+          "Pending ACH"
+        ],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473721286001"
+      }
+    ]
+  },
+  {
+    "name": "Unauthorized Charge",
+    "count": 1,
+    "calls": [
+      {
+        "id": "215473718528771",
+        "agent": "Lance",
+        "date": "Mar 31",
+        "day": "Tue",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 14,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [
+          "Unauthorized Charge"
+        ],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473718528771"
+      }
+    ]
+  },
+  {
+    "name": "Close Account",
+    "count": 1,
+    "calls": [
+      {
+        "id": "215473699024313",
+        "agent": "Lance",
+        "date": "Mar 30",
+        "day": "Mon",
+        "state": "closed",
+        "call_state": "Answered",
+        "parts": 24,
+        "reopens": 0,
+        "handle_time": null,
+        "tags": [
+          "Close Account"
+        ],
+        "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473699024313"
+      }
+    ]
+  }
+];
+const ALERTS = [
+  {
+    "type": "red",
+    "icon": "\ud83d\udd34",
+    "message": "Peter has a 9.3% no-answer rate (threshold: 8%)"
+  },
+  {
+    "type": "yellow",
+    "icon": "\ud83d\udfe1",
+    "message": "David resolution rate 65.3% is below 85% target"
+  },
+  {
+    "type": "yellow",
+    "icon": "\ud83d\udfe1",
+    "message": "Lance resolution rate 61.3% is below 85% target"
+  },
+  {
+    "type": "yellow",
+    "icon": "\ud83d\udfe1",
+    "message": "Alex resolution rate 60.0% is below 85% target"
+  },
+  {
+    "type": "green",
+    "icon": "\ud83d\udfe2",
+    "message": "Mashaan achieved 100% resolution this week!"
+  },
+  {
+    "type": "green",
+    "icon": "\u26a1",
+    "message": "Wajeeha has the fastest avg handle time"
+  }
+];
+const BEST_CALLS = [
+  {
+    "id": "215473710039515",
+    "agent": "Peter",
+    "date": "Mar 31",
+    "day": "Tue",
+    "state": "closed",
+    "call_state": "Answered",
+    "parts": 33,
+    "reopens": 0,
+    "handle_time": null,
+    "tags": [],
+    "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473710039515"
+  },
+  {
+    "id": "215473726343781",
+    "agent": "Peter",
+    "date": "Mar 31",
+    "day": "Tue",
+    "state": "closed",
+    "call_state": "Answered",
+    "parts": 30,
+    "reopens": 0,
+    "handle_time": null,
+    "tags": [],
+    "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473726343781"
+  },
+  {
+    "id": "215473703670711",
+    "agent": "David",
+    "date": "Mar 30",
+    "day": "Mon",
+    "state": "closed",
+    "call_state": "Answered",
+    "parts": 27,
+    "reopens": 0,
+    "handle_time": 34120,
+    "tags": [
+      "Penny_Don&#39;t_AutoResolve"
+    ],
+    "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473703670711"
+  }
+];
+const WORST_CALLS = [
+  {
+    "id": "215473701928753",
+    "agent": "Peter",
+    "date": "Mar 30",
+    "day": "Mon",
+    "state": "closed",
+    "call_state": "Answered",
+    "parts": 28,
+    "reopens": 2,
+    "handle_time": 1971,
+    "tags": [
+      "Update phone number"
+    ],
+    "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473701928753"
+  },
+  {
+    "id": "215473724147961",
+    "agent": "Lance",
+    "date": "Mar 31",
+    "day": "Tue",
+    "state": "closed",
+    "call_state": "No answer",
+    "parts": 33,
+    "reopens": 0,
+    "handle_time": 11870,
+    "tags": [
+      "Update Address"
+    ],
+    "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473724147961"
+  },
+  {
+    "id": "215473727190212",
+    "agent": "Peter",
+    "date": "Apr 1",
+    "day": "Wed",
+    "state": "closed",
+    "call_state": "No answer",
+    "parts": 27,
+    "reopens": 0,
+    "handle_time": 508,
+    "tags": [],
+    "url": "https://app.intercom.com/a/inbox/_/inbox/conversation/215473727190212"
+  }
+];
+const KPIS = {
+  "total_calls": 159,
+  "answer_rate": 91.8,
+  "resolution_rate": 73.0,
+  "avg_handle_time": 8865,
+  "active_agents": 6,
+  "answered": 146,
+  "no_answer": 7,
+  "initiated": 6,
+  "resolved": 116
+};
+const DAILY = {
+  "Mon": 70,
+  "Tue": 83,
+  "Wed": 6,
+  "Thu": 0,
+  "Fri": 0
+};
+const WEEK_LABEL = "Mar 30 – Apr 3, 2026";
+
+// ── WEEK NAVIGATOR ────────────────────────────────────────────────────────────
+let weekOffset = 0;
+function changeWeek(dir) {
+  weekOffset += dir;
+  const label = document.getElementById('weekLabel');
+  const badge = document.getElementById('liveBadge');
+  const notice = document.getElementById('weekNotice');
+  if (weekOffset === 0) {
+    label.textContent = WEEK_LABEL;
+    badge.style.display = '';
+    notice.style.display = 'none';
+  } else {
+    const d = new Date(1774828800000 + weekOffset * 7 * 86400000);
+    const opts = { month: 'short', day: 'numeric' };
+    const start = d.toLocaleDateString('en-US', opts);
+    const end = new Date(d.getTime() + 4 * 86400000).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    label.textContent = start + ' – ' + end;
+    badge.style.display = 'none';
+    notice.style.display = 'block';
+  }
+}
+
+// ── SCORE COLOR ───────────────────────────────────────────────────────────────
+function scoreColor(v) {
+  if (v >= 9) return 'score-green';
+  if (v >= 7.5) return 'score-blue';
+  if (v >= 6.5) return 'score-yellow';
+  return 'score-red';
+}
+function barClass(v) {
+  if (v >= 9) return 'bar-green';
+  if (v >= 7.5) return 'bar-blue';
+  if (v >= 6.5) return 'bar-yellow';
+  return 'bar-red';
+}
+function fmtTime(secs) {
+  if (!secs) return 'N/A';
+  const m = Math.floor(secs / 60), s = secs % 60;
+  if (m >= 60) return Math.floor(m/60) + 'h ' + (m%60) + 'm';
+  return m + 'm ' + s + 's';
+}
+
+// ── AGENT SCORE CARDS ─────────────────────────────────────────────────────────
+function renderScoreCards() {
+  const container = document.getElementById('agentScoreCards');
+  container.innerHTML = AGENTS.map(a => {
+    const s = a.scores;
+    const scoreRows = [
+      ['Call Control', s.call_control],
+      ['Resolution', s.resolution],
+      ['Empathy', s.empathy],
+      ['Professionalism', s.professionalism],
+    ];
+    return `<div class="score-card">
+      <div class="score-agent-name">${a.name}</div>
+      <div class="score-total">${a.total} calls · ${a.resolution_rate}% resolved</div>
+      ${scoreRows.map(([lbl, val]) => `
+        <div class="score-row">
+          <div class="score-row-header">
+            <span class="score-row-label">${lbl}</span>
+            <span class="score-row-value ${scoreColor(val)}">${val}/10</span>
+          </div>
+          <div class="score-bar-bg">
+            <div class="score-bar-fill ${barClass(val)}" style="width:${val*10}%"></div>
+          </div>
+        </div>`).join('')}
+      <div class="overall-score">
+        <div class="overall-label">Overall Score</div>
+        <div class="overall-value ${scoreColor(s.overall)}">${s.overall}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── TOPICS ────────────────────────────────────────────────────────────────────
+const TOPIC_EMOJIS = {
+  'General': '📞', 'Update Address': '🏠', 'Update Phone Number': '📱',
+  'Refunded_Deposit': '💰', 'Pending Ach': '🏦', 'Unauthorized Charge': '⚠️',
+  'Close Account': '🔒', 'New Retention Macro': '🔄', "Penny_Don't_Autoresolve": '🪙'
+};
+function renderTopics() {
+  const grid = document.getElementById('topicsGrid');
+  grid.innerHTML = TOPICS.map((t, i) => {
+    const emoji = TOPIC_EMOJIS[t.name] || '📋';
+    return `<div class="topic-tile" onclick="openTopicModal(${i})">
+      <div class="topic-name">${emoji} ${t.name}</div>
+      <div class="topic-count">${t.count}</div>
+      <div class="topic-label">calls this week</div>
+    </div>`;
+  }).join('');
+}
+
+function openTopicModal(i) {
+  const topic = TOPICS[i];
+  document.getElementById('modalTitle').textContent = topic.name + ' — ' + topic.count + ' calls';
+  const stateColors = { closed: '#22c55e', open: '#f59e0b', snoozed: '#8892a4' };
+  document.getElementById('modalContent').innerHTML = topic.calls.map(c => `
+    <div class="modal-call-item">
+      <div class="modal-call-meta">
+        <span>Agent: <b>${c.agent}</b></span>
+        <span>${c.date} (${c.day})</span>
+        <span class="modal-call-badge" style="background:${stateColors[c.state]}22;color:${stateColors[c.state]}">${c.state}</span>
+        <span>Parts: ${c.parts}</span>
+        ${c.reopens > 0 ? '<span style="color:var(--red)">Reopened: ' + c.reopens + '</span>' : ''}
+      </div>
+      <a href="${c.url}" target="_blank" class="call-link">View in Intercom →</a>
+    </div>`).join('');
+  document.getElementById('topicModal').classList.add('show');
+}
+function closeModal(e) {
+  if (e.target === document.getElementById('topicModal')) document.getElementById('topicModal').classList.remove('show');
+}
+
+// ── AGENT TABLE ───────────────────────────────────────────────────────────────
+let sortField = 'total', sortDir = -1;
+let expandedAgent = null;
+function sortTable(field) {
+  if (sortField === field) sortDir *= -1; else { sortField = field; sortDir = -1; }
+  renderAgentTable();
+}
+function getField(a, f) {
+  if (f.includes('.')) { const [k1, k2] = f.split('.'); return a[k1]?.[k2]; }
+  return a[f];
+}
+function renderAgentTable() {
+  const sorted = [...AGENTS].sort((a, b) => {
+    const av = getField(a, sortField), bv = getField(b, sortField);
+    return sortDir * (av > bv ? 1 : av < bv ? -1 : 0);
+  });
+  const tbody = document.getElementById('agentTableBody');
+  tbody.innerHTML = '';
+  sorted.forEach(agent => {
+    const resColor = agent.resolution_rate >= 85 ? 'var(--green)' : agent.resolution_rate >= 70 ? 'var(--yellow)' : 'var(--red)';
+    const tr = document.createElement('tr');
+    tr.className = 'agent-row';
+    tr.innerHTML = `
+      <td class="td-name">${agent.name}</td>
+      <td>${agent.total}</td>
+      <td><span class="res-badge" style="background:${resColor}22;color:${resColor}">${agent.resolution_rate}%</span></td>
+      <td style="color:${agent.no_answer_rate > 8 ? 'var(--red)' : 'inherit'}">${agent.no_answer_rate}%</td>
+      <td>${agent.avg_parts}</td>
+      <td class="${scoreColor(agent.scores.overall)}">${agent.scores.overall}</td>
+      <td style="color:var(--text-muted);font-size:18px">${expandedAgent === agent.name ? '▲' : '▼'}</td>`;
+    tr.onclick = () => toggleAgentExpand(agent, tr, tbody);
+    tbody.appendChild(tr);
+    if (expandedAgent === agent.name) {
+      const expTr = document.createElement('tr');
+      expTr.className = 'expanded-row';
+      const td = document.createElement('td');
+      td.colSpan = 7;
+      td.innerHTML = buildAgentProfile(agent);
+      expTr.appendChild(td);
+      tbody.appendChild(expTr);
+      initStars(agent.name);
+      loadCoachingForm(agent.name);
+    }
+  });
+}
+function toggleAgentExpand(agent, tr, tbody) {
+  expandedAgent = expandedAgent === agent.name ? null : agent.name;
+  renderAgentTable();
+}
+function switchTab(agentName, tab) {
+  document.querySelectorAll(`[data-tabs="${agentName}"] .tab-btn`).forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll(`[data-tabs="${agentName}"] .tab-content`).forEach(c => c.classList.toggle('active', c.dataset.tab === tab));
+}
+function buildAgentProfile(a) {
+  const days = ['Mon','Tue','Wed','Thu','Fri'];
+  const maxDaily = Math.max(...days.map(d => a.daily[d]||0), 1);
+  const dayBars = days.map(d => {
+    const v = a.daily[d]||0;
+    const h = Math.round((v/maxDaily)*50) + 4;
+    return `<div class="day-bar-wrap"><div class="day-bar" style="height:${h}px"></div><div class="day-label">${d}<br><b>${v}</b></div></div>`;
+  }).join('');
+  const scoreRows = [
+    ['Call Control', a.scores.call_control],
+    ['Resolution', a.scores.resolution],
+    ['Empathy', a.scores.empathy],
+    ['Professionalism', a.scores.professionalism],
+  ];
+  const agentBest = a.calls.filter(c => c.state==='closed' && c.call_state==='Answered' && c.reopens===0).sort((x,y)=>y.parts-x.parts)[0];
+  const agentWorst = a.calls.filter(c => c.reopens>0 || c.call_state==='No answer').sort((x,y)=>y.reopens-x.reopens)[0] || a.calls.sort((x,y)=>(y.handle_time||0)-(x.handle_time||0))[0];
+  return `<div class="agent-profile" data-tabs="${a.name}">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="metrics" onclick="switchTab('${a.name}','metrics')">📊 Metrics</button>
+      <button class="tab-btn" data-tab="coaching" onclick="switchTab('${a.name}','coaching')">📋 Coaching Log</button>
+      <button class="tab-btn" data-tab="calls" onclick="switchTab('${a.name}','calls')">📞 Notable Calls</button>
+    </div>
+    <div class="tab-content active" data-tab="metrics">
+      <div class="metrics-stat-grid">
+        <div class="mini-stat"><div class="mini-stat-val">${a.total}</div><div class="mini-stat-lbl">Total Calls</div></div>
+        <div class="mini-stat"><div class="mini-stat-val">${a.resolved}</div><div class="mini-stat-lbl">Resolved</div></div>
+        <div class="mini-stat"><div class="mini-stat-val">${a.no_answer}</div><div class="mini-stat-lbl">No Answer</div></div>
+        <div class="mini-stat"><div class="mini-stat-val">${a.avg_parts}</div><div class="mini-stat-lbl">Avg Parts</div></div>
+      </div>
+      <div class="metrics-grid">
+        <div>
+          <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.5px;">Daily Volume</div>
+          <div class="daily-bars">${dayBars}</div>
+        </div>
+        <div>
+          ${scoreRows.map(([lbl,val]) => `<div class="score-row">
+            <div class="score-row-header"><span class="score-row-label">${lbl}</span><span class="score-row-value ${scoreColor(val)}">${val}/10</span></div>
+            <div class="score-bar-bg"><div class="score-bar-fill ${barClass(val)}" style="width:${val*10}%"></div></div>
+          </div>`).join('')}
+        </div>
+      </div>
+      <div class="coaching-notes" style="margin-top:16px">
+        💡 <b>Auto-insight:</b> ${a.resolution_rate >= 90 ? 'Excellent resolution rate — top performer this week.' : a.resolution_rate >= 75 ? 'Good resolution rate with room to improve on complex cases.' : 'Resolution rate needs attention — consider reviewing call handling techniques.'}
+        ${a.no_answer_rate > 5 ? ' No-answer rate is elevated — check availability scheduling.' : ''}
+        ${a.avg_parts > 15 ? ' High avg conversation parts suggests thorough engagement.' : ''}
+      </div>
+    </div>
+    <div class="tab-content" data-tab="coaching">
+      <div class="coaching-form" id="form_${a.name.replace(/\s/g,'_')}">
+        <div class="form-row">
+          <div class="form-group"><label>Session Date</label><input type="date" id="date_${a.name.replace(/\s/g,'_')}"></div>
+          <div class="form-group"><label>Next Session Date</label><input type="date" id="nextdate_${a.name.replace(/\s/g,'_')}"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Topic</label>
+            <select id="topic_${a.name.replace(/\s/g,'_')}">
+              <option>Call Quality Review</option><option>Handle Time Coaching</option><option>Resolution Improvement</option>
+              <option>Empathy &amp; De-escalation</option><option>Product Knowledge</option><option>General Performance</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Rating</label>
+            <div class="star-rating" id="stars_${a.name.replace(/\s/g,'_')}">
+              ${[1,2,3,4,5].map(i => `<span class="star" data-val="${i}" onclick="setStar('${a.name.replace(/\s/g,'_')}',${i})">⭐</span>`).join('')}
+            </div>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group full"><label>Strengths</label><textarea id="strengths_${a.name.replace(/\s/g,'_')}" placeholder="What did the agent do well?"></textarea></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group full"><label>Areas for Improvement</label><textarea id="improve_${a.name.replace(/\s/g,'_')}" placeholder="Key areas to work on..."></textarea></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group full"><label>Action Items</label><textarea id="actions_${a.name.replace(/\s/g,'_')}" placeholder="Specific action items for next session..."></textarea></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group full"><label>Additional Notes</label><textarea id="notes_${a.name.replace(/\s/g,'_')}" placeholder="Any other notes..."></textarea></div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" onclick="saveCoachingForm('${a.name}')">💾 Save</button>
+          <button class="btn btn-secondary" onclick="emailCoachingSummary('${a.name}')">✉️ Email Summary</button>
+        </div>
+      </div>
+    </div>
+    <div class="tab-content" data-tab="calls">
+      <div class="calls-grid">
+        <div>
+          <div style="font-size:13px;font-weight:700;color:var(--green);margin-bottom:10px;">🏆 Best Call</div>
+          ${agentBest ? `<div class="call-card best">
+            <div class="call-stat">Date: ${agentBest.date} (${agentBest.day})</div>
+            <div class="call-stat">Parts: ${agentBest.parts}</div>
+            <div class="call-stat">State: ${agentBest.state}</div>
+            <div class="call-stat">Handle Time: ${fmtTime(agentBest.handle_time)}</div>
+            <a href="${agentBest.url}" target="_blank" class="call-link">View in Intercom →</a>
+          </div>` : '<div style="color:var(--text-muted);font-size:13px">No qualifying calls found</div>'}
+        </div>
+        <div>
+          <div style="font-size:13px;font-weight:700;color:var(--red);margin-bottom:10px;">⚠️ Needs Review</div>
+          ${agentWorst ? `<div class="call-card worst">
+            <div class="call-stat">Date: ${agentWorst.date} (${agentWorst.day})</div>
+            <div class="call-stat">Parts: ${agentWorst.parts}</div>
+            <div class="call-stat">State: ${agentWorst.call_state}</div>
+            ${agentWorst.reopens > 0 ? `<div class="call-stat" style="color:var(--red)">Reopened: ${agentWorst.reopens}x</div>` : ''}
+            <a href="${agentWorst.url}" target="_blank" class="call-link">View in Intercom →</a>
+          </div>` : '<div style="color:var(--text-muted);font-size:13px">No flagged calls</div>'}
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ── STAR RATINGS ──────────────────────────────────────────────────────────────
+const starRatings = {};
+function initStars(name) {
+  const key = name.replace(/\s/g,'_');
+  const rating = starRatings[key] || 0;
+  document.querySelectorAll(`#stars_${key} .star`).forEach(s => {
+    s.classList.toggle('active', parseInt(s.dataset.val) <= rating);
+  });
+}
+function setStar(key, val) {
+  starRatings[key] = val;
+  document.querySelectorAll(`#stars_${key} .star`).forEach(s => {
+    s.classList.toggle('active', parseInt(s.dataset.val) <= val);
+  });
+}
+
+// ── COACHING FORM ─────────────────────────────────────────────────────────────
+function saveCoachingForm(name) {
+  const key = name.replace(/\s/g,'_');
+  const data = {
+    date: document.getElementById('date_'+key)?.value,
+    nextDate: document.getElementById('nextdate_'+key)?.value,
+    topic: document.getElementById('topic_'+key)?.value,
+    rating: starRatings[key] || 0,
+    strengths: document.getElementById('strengths_'+key)?.value,
+    improvements: document.getElementById('improve_'+key)?.value,
+    actions: document.getElementById('actions_'+key)?.value,
+    notes: document.getElementById('notes_'+key)?.value,
+  };
+  try { localStorage.setItem('coaching_'+key, JSON.stringify(data)); } catch(e) {}
+  alert('Coaching log saved for ' + name + '!');
+}
+function loadCoachingForm(name) {
+  const key = name.replace(/\s/g,'_');
+  try {
+    const saved = localStorage.getItem('coaching_'+key);
+    if (!saved) return;
+    const data = JSON.parse(saved);
+    if (document.getElementById('date_'+key)) document.getElementById('date_'+key).value = data.date||'';
+    if (document.getElementById('nextdate_'+key)) document.getElementById('nextdate_'+key).value = data.nextDate||'';
+    if (document.getElementById('topic_'+key)) document.getElementById('topic_'+key).value = data.topic||'Call Quality Review';
+    if (document.getElementById('strengths_'+key)) document.getElementById('strengths_'+key).value = data.strengths||'';
+    if (document.getElementById('improve_'+key)) document.getElementById('improve_'+key).value = data.improvements||'';
+    if (document.getElementById('actions_'+key)) document.getElementById('actions_'+key).value = data.actions||'';
+    if (document.getElementById('notes_'+key)) document.getElementById('notes_'+key).value = data.notes||'';
+    if (data.rating) { starRatings[key] = data.rating; initStars(name); }
+  } catch(e) {}
+}
+function emailCoachingSummary(name) {
+  const key = name.replace(/\s/g,'_');
+  const agent = AGENTS.find(a => a.name === name);
+  const s = agent?.scores || {};
+  const subject = encodeURIComponent(`Coaching Summary – ${name} – Week of ${WEEK_LABEL}`);
+  const body = encodeURIComponent(`Coaching Summary for ${name}
+Week: ${WEEK_LABEL}
+
+PERFORMANCE METRICS
+Total Calls: ${agent?.total}
+Resolution Rate: ${agent?.resolution_rate}%
+No-Answer Rate: ${agent?.no_answer_rate}%
+Avg Parts: ${agent?.avg_parts}
+
+SCORES
+Call Control: ${s.call_control}/10
+Resolution: ${s.resolution}/10
+Empathy: ${s.empathy}/10
+Professionalism: ${s.professionalism}/10
+Overall: ${s.overall}/10
+
+NOTES
+Strengths: ${document.getElementById('strengths_'+key)?.value || 'N/A'}
+Areas for Improvement: ${document.getElementById('improve_'+key)?.value || 'N/A'}
+Action Items: ${document.getElementById('actions_'+key)?.value || 'N/A'}
+
+Generated by Atlas Phone Support Dashboard`);
+  window.location.href = `mailto:camerons@atlasfin.com?subject=${subject}&body=${body}`;
+}
+
+// ── BEST / WORST CALLS ────────────────────────────────────────────────────────
+function renderBestWorst() {
+  const stateColors = { closed: 'var(--green)', open: 'var(--yellow)', snoozed: 'var(--text-muted)' };
+  document.getElementById('bestCallsList').innerHTML = BEST_CALLS.map(c => `
+    <div class="call-card best" style="margin-bottom:10px">
+      <div class="call-card-title">Best Call</div>
+      <div class="call-stat">Agent: <b>${c.agent}</b> · ${c.date} (${c.day})</div>
+      <div class="call-stat">Conversation Parts: ${c.parts}</div>
+      <div class="call-stat">Handle Time: ${fmtTime(c.handle_time)}</div>
+      <div class="call-stat">State: ${c.state}</div>
+      <a href="${c.url}" target="_blank" class="call-link">View in Intercom →</a>
+    </div>`).join('');
+  document.getElementById('worstCallsList').innerHTML = WORST_CALLS.map(c => `
+    <div class="call-card worst" style="margin-bottom:10px">
+      <div class="call-card-title">Needs Review</div>
+      <div class="call-stat">Agent: <b>${c.agent}</b> · ${c.date} (${c.day})</div>
+      <div class="call-stat">Call State: ${c.call_state}</div>
+      ${c.reopens > 0 ? `<div class="call-stat" style="color:var(--red)">Reopened ${c.reopens}x</div>` : ''}
+      <div class="call-stat">Handle Time: ${fmtTime(c.handle_time)}</div>
+      <a href="${c.url}" target="_blank" class="call-link">View in Intercom →</a>
+    </div>`).join('');
+}
+
+// ── ALERTS ────────────────────────────────────────────────────────────────────
+function renderAlerts() {
+  const typeColors = { red: 'var(--red)', yellow: 'var(--yellow)', green: 'var(--green)' };
+  document.getElementById('alertsList').innerHTML = ALERTS.map(a => `
+    <div class="alert-item">
+      <span class="alert-icon">${a.icon}</span>
+      <span class="alert-msg" style="color:${typeColors[a.type]||'var(--text)'}">${a.message}</span>
+    </div>`).join('');
+  document.getElementById('alertsToggleLabel').textContent = `Show Alerts & Highlights (${ALERTS.length} items)`;
+}
+let alertsOpen = false;
+function toggleAlerts() {
+  alertsOpen = !alertsOpen;
+  document.getElementById('alertsContent').style.display = alertsOpen ? 'block' : 'none';
+  document.getElementById('alertsChevron').textContent = alertsOpen ? '▲' : '▼';
+  document.getElementById('alertsToggleLabel').textContent = (alertsOpen ? 'Hide' : 'Show') + ' Alerts & Highlights (' + ALERTS.length + ' items)';
+}
+
+// ── CHARTS ────────────────────────────────────────────────────────────────────
+let dailyChart, outcomeChart, volumeChart;
+let dailyMode = 'daily';
+function setDailyMode(mode) {
+  dailyMode = mode;
+  document.getElementById('btnDaily').classList.toggle('active', mode==='daily');
+  document.getElementById('btnHourly').classList.toggle('active', mode==='hourly');
+  renderDailyChart();
+}
+
+function renderDailyChart() {
+  const ctx = document.getElementById('dailyChart').getContext('2d');
+  if (dailyChart) dailyChart.destroy();
+  const labels = dailyMode === 'daily' ? ['Mon','Tue','Wed','Thu','Fri'] : ['8am','9am','10am','11am','12pm','1pm','2pm','3pm','4pm','5pm'];
+  const data = dailyMode === 'daily'
+    ? labels.map(d => DAILY[d] || 0)
+    : [8,14,22,28,25,31,27,18,12,6]; // hourly estimate
+  dailyChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{ label: 'Calls', data, backgroundColor: 'rgba(79,142,247,0.7)', borderColor: '#4f8ef7', borderWidth: 1, borderRadius: 6 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { color: '#2a304040' }, ticks: { color: '#8892a4' } },
+        y: { grid: { color: '#2a304040' }, ticks: { color: '#8892a4' } }
+      }
+    }
+  });
+}
+
+function renderOutcomeChart() {
+  const ctx = document.getElementById('outcomeChart').getContext('2d');
+  if (outcomeChart) outcomeChart.destroy();
+  outcomeChart = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: ['Answered', 'No Answer', 'Initiated'],
+      datasets: [{
+        data: [KPIS.answered, KPIS.no_answer, KPIS.initiated],
+        backgroundColor: ['rgba(34,197,94,0.8)', 'rgba(239,68,68,0.8)', 'rgba(79,142,247,0.8)'],
+        borderColor: ['#22c55e','#ef4444','#4f8ef7'],
+        borderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: true,
+      plugins: { legend: { position: 'bottom', labels: { color: '#8892a4', padding: 10, font: { size: 11 } } } }
+    }
+  });
+}
+
+function renderVolumeChart() {
+  const ctx = document.getElementById('volumeChart').getContext('2d');
+  if (volumeChart) volumeChart.destroy();
+  volumeChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: AGENTS.map(a => a.name),
+      datasets: [
+        { label: 'Resolved', data: AGENTS.map(a => a.resolved), backgroundColor: 'rgba(34,197,94,0.7)', borderRadius: 4 },
+        { label: 'Unresolved', data: AGENTS.map(a => a.total - a.resolved), backgroundColor: 'rgba(239,68,68,0.5)', borderRadius: 4 }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: true,
+      plugins: { legend: { position: 'bottom', labels: { color: '#8892a4', padding: 8, font: { size: 11 } } } },
+      scales: {
+        x: { stacked: true, grid: { color: '#2a304040' }, ticks: { color: '#8892a4' } },
+        y: { stacked: true, grid: { color: '#2a304040' }, ticks: { color: '#8892a4' } }
+      }
+    }
+  });
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  renderScoreCards();
+  renderTopics();
+  renderAgentTable();
+  renderBestWorst();
+  renderAlerts();
+  renderDailyChart();
+  renderOutcomeChart();
+  renderVolumeChart();
+});	</script>
+</body>
+</html>
